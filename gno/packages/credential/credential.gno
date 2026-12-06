@@ -1,20 +1,18 @@
 package credential
 
-import "time"
-
 // Credential represents an achievement submitted for verification.
 type Credential struct {
-    ID          string
-    Subject     string
-    Title       string
-    Description string
-    EvidenceURI string
+    ID           string
+    Subject      string
+    Title        string
+    Description  string
+    EvidenceURI  string
     EvidenceHash string
-    IssuedAt    time.Time
-    ExpiresAt   time.Time
+    CreatedAt    int64
+    IssuedAt     int64
+    ExpiresAt    int64
 }
 
-// Validate checks the minimum required credential fields.
 func (c Credential) Validate() error {
     if c.ID == "" {
         return ErrEmptyID{}
@@ -29,10 +27,19 @@ func (c Credential) Validate() error {
 }
 
 type ErrEmptyID struct{}
-func (e ErrEmptyID) Error() string { return "credential ID is required" }
+
+func (e ErrEmptyID) Error() string {
+    return "credential ID is required"
+}
 
 type ErrEmptySubject struct{}
-func (e ErrEmptySubject) Error() string { return "credential subject is required" }
+
+func (e ErrEmptySubject) Error() string {
+    return "credential subject is required"
+}
 
 type ErrEmptyTitle struct{}
-func (e ErrEmptyTitle) Error() string { return "credential title is required" }
+
+func (e ErrEmptyTitle) Error() string {
+    return "credential title is required"
+}
