@@ -177,15 +177,24 @@ func SubmitPeerAttestation(
         panic("expiration must be later than issuance")
     }
 
+    // A peer may attest to a credential only once.
+    for _, existing := range attestations {
+        if existing.CredentialID == credentialID &&
+            existing.Attester == caller &&
+            existing.AttesterType == "peer" {
+            panic("peer has already attested to this credential")
+        }
+    }
+
     attestations[id] = attestation.Attestation{
-        ID: id,
+        ID:           id,
         CredentialID: credentialID,
-        Subject: record.Subject,
-        Attester: caller,
+        Subject:      record.Subject,
+        Attester:     caller,
         AttesterType: "peer",
-        Statement: statement,
-        IssuedAt: issuedAt,
-        ExpiresAt: expiresAt,
+        Statement:    statement,
+        IssuedAt:     issuedAt,
+        ExpiresAt:    expiresAt,
     }
 }
 
