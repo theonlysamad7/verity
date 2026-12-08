@@ -1,15 +1,15 @@
 package verity
 
 import (
-    "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/credential"
-    "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/attestation"
-    "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/trustpolicy"
+	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/attestation"
+	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/credential"
+	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/trustpolicy"
 )
 
 type Issuer struct {
-    ID      string
-    Account string
-    Active  bool
+	ID      string
+	Account string
+	Active  bool
 }
 
 var admin string
@@ -21,298 +21,306 @@ var attestations = map[string]attestation.Attestation{}
 var policies = map[string]trustpolicy.Policy{}
 
 func Initialize(cur realm) {
-    if initialized {
-        panic("already initialized")
-    }
+	if initialized {
+		panic("already initialized")
+	}
 
-    admin = cur.Previous().Address().String()
-    initialized = true
+	admin = cur.Previous().Address().String()
+	initialized = true
 }
 
 func isAdmin(caller string) bool {
-    return initialized && caller == admin
+	return initialized && caller == admin
 }
 
 func RegisterIssuer(cur realm, id string, account string) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    if !isAdmin(caller) {
-        panic("admin only")
-    }
-    if id == "" || account == "" {
-        panic("issuer ID and account required")
-    }
-    if _, exists := issuers[id]; exists {
-        panic("issuer already exists")
-    }
+	if !isAdmin(caller) {
+		panic("admin only")
+	}
+	if id == "" || account == "" {
+		panic("issuer ID and account required")
+	}
+	if _, exists := issuers[id]; exists {
+		panic("issuer already exists")
+	}
 
-    issuers[id] = Issuer{
-        ID: id,
-        Account: account,
-        Active: true,
-    }
+	issuers[id] = Issuer{
+		ID:      id,
+		Account: account,
+		Active:  true,
+	}
 }
 
 func RevokeIssuer(cur realm, id string) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    if !isAdmin(caller) {
-        panic("admin only")
-    }
+	if !isAdmin(caller) {
+		panic("admin only")
+	}
 
-    issuer, exists := issuers[id]
-    if !exists {
-        panic("issuer not found")
-    }
+	issuer, exists := issuers[id]
+	if !exists {
+		panic("issuer not found")
+	}
 
-    issuer.Active = false
-    issuers[id] = issuer
+	issuer.Active = false
+	issuers[id] = issuer
 }
 
 func SubmitCredential(
-    cur realm,
-    id string,
-    title string,
-    description string,
-    evidenceURI string,
-    evidenceHash string,
+	cur realm,
+	id string,
+	title string,
+	description string,
+	evidenceURI string,
+	evidenceHash string,
 ) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    record := credential.Credential{
-        ID: id,
-        Subject: caller,
-        Title: title,
-        Description: description,
-        EvidenceURI: evidenceURI,
-        EvidenceHash: evidenceHash,
-    }
+	record := credential.Credential{
+		ID:           id,
+		Subject:      caller,
+		Title:        title,
+		Description:  description,
+		EvidenceURI:  evidenceURI,
+		EvidenceHash: evidenceHash,
+	}
 
-    if err := record.Validate(); err != nil {
-        panic(err.Error())
-    }
-    if _, exists := credentials[id]; exists {
-        panic("credential already exists")
-    }
+	if err := record.Validate(); err != nil {
+		panic(err.Error())
+	}
+	if _, exists := credentials[id]; exists {
+		panic("credential already exists")
+	}
 
-    credentials[id] = record
+	credentials[id] = record
 }
 
 func SubmitOfficialAttestation(
-    cur realm,
-    id string,
-    credentialID string,
-    statement string,
-    issuedAt int64,
-    expiresAt int64,
+	cur realm,
+	id string,
+	credentialID string,
+	statement string,
+	issuedAt int64,
+	expiresAt int64,
 ) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    record, exists := credentials[credentialID]
-    if !exists {
-        panic("credential not found")
-    }
-    if caller == record.Subject {
-        panic("self-attestation prohibited")
-    }
-    if id == "" || statement == "" {
-        panic("attestation ID and statement required")
-    }
-    if _, exists := attestations[id]; exists {
-        panic("attestation already exists")
-    }
-    if expiresAt > 0 && expiresAt <= issuedAt {
-        panic("expiration must be later than issuance")
-    }
+	record, exists := credentials[credentialID]
+	if !exists {
+		panic("credential not found")
+	}
+	if caller == record.Subject {
+		panic("self-attestation prohibited")
+	}
+	if id == "" || statement == "" {
+		panic("attestation ID and statement required")
+	}
+	if _, exists := attestations[id]; exists {
+		panic("attestation already exists")
+	}
+	if expiresAt > 0 && expiresAt <= issuedAt {
+		panic("expiration must be later than issuance")
+	}
 
-    authorized := false
+	authorized := false
 
-    for _, issuer := range issuers {
-        if issuer.Account == caller && issuer.Active {
-            authorized = true
-            break
-        }
-    }
+	for _, issuer := range issuers {
+		if issuer.Account == caller && issuer.Active {
+			authorized = true
+			break
+		}
+	}
 
-    if !authorized {
-        panic("active issuer authorization required")
-    }
+	if !authorized {
+		panic("active issuer authorization required")
+	}
 
-    attestations[id] = attestation.Attestation{
-        ID: id,
-        CredentialID: credentialID,
-        Subject: record.Subject,
-        Attester: caller,
-        AttesterType: "official",
-        Statement: statement,
-        IssuedAt: issuedAt,
-        ExpiresAt: expiresAt,
-    }
+	attestations[id] = attestation.Attestation{
+		ID:           id,
+		CredentialID: credentialID,
+		Subject:      record.Subject,
+		Attester:     caller,
+		AttesterType: "official",
+		Statement:    statement,
+		IssuedAt:     issuedAt,
+		ExpiresAt:    expiresAt,
+	}
+}
+
+func hasPeerAttested(credentialID string, caller string) bool {
+	for _, existing := range attestations {
+		if existing.CredentialID == credentialID &&
+			existing.Attester == caller &&
+			existing.AttesterType == "peer" {
+			return true
+		}
+	}
+	return false
 }
 
 func SubmitPeerAttestation(
-    cur realm,
-    id string,
-    credentialID string,
-    statement string,
-    issuedAt int64,
-    expiresAt int64,
+	cur realm,
+	id string,
+	credentialID string,
+	statement string,
+	issuedAt int64,
+	expiresAt int64,
 ) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    record, exists := credentials[credentialID]
-    if !exists {
-        panic("credential not found")
-    }
-    if caller == record.Subject {
-        panic("self-attestation prohibited")
-    }
-    if id == "" || statement == "" {
-        panic("attestation ID and statement required")
-    }
-    if _, exists := attestations[id]; exists {
-        panic("attestation already exists")
-    }
-    if expiresAt > 0 && expiresAt <= issuedAt {
-        panic("expiration must be later than issuance")
-    }
+	record, exists := credentials[credentialID]
+	if !exists {
+		panic("credential not found")
+	}
+	if caller == record.Subject {
+		panic("self-attestation prohibited")
+	}
+	if id == "" || statement == "" {
+		panic("attestation ID and statement required")
+	}
+	if _, exists := attestations[id]; exists {
+		panic("attestation already exists")
+	}
+	if expiresAt > 0 && expiresAt <= issuedAt {
+		panic("expiration must be later than issuance")
+	}
 
-    // A peer may attest to a credential only once.
-    for _, existing := range attestations {
-        if existing.CredentialID == credentialID &&
-            existing.Attester == caller &&
-            existing.AttesterType == "peer" {
-            panic("peer has already attested to this credential")
-        }
-    }
+	// A peer may attest to a credential only once.
+	if hasPeerAttested(credentialID, caller) {
+		panic("peer has already attested to this credential")
+	}
 
-    attestations[id] = attestation.Attestation{
-        ID:           id,
-        CredentialID: credentialID,
-        Subject:      record.Subject,
-        Attester:     caller,
-        AttesterType: "peer",
-        Statement:    statement,
-        IssuedAt:     issuedAt,
-        ExpiresAt:    expiresAt,
-    }
+	attestations[id] = attestation.Attestation{
+		ID:           id,
+		CredentialID: credentialID,
+		Subject:      record.Subject,
+		Attester:     caller,
+		AttesterType: "peer",
+		Statement:    statement,
+		IssuedAt:     issuedAt,
+		ExpiresAt:    expiresAt,
+	}
 }
 
 func RevokeAttestation(cur realm, id string) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    record, exists := attestations[id]
-    if !exists {
-        panic("attestation not found")
-    }
+	record, exists := attestations[id]
+	if !exists {
+		panic("attestation not found")
+	}
 
-    if caller != record.Attester && !isAdmin(caller) {
-        panic("attester or admin required")
-    }
+	if caller != record.Attester && !isAdmin(caller) {
+		panic("attester or admin required")
+	}
 
-    record.Revoked = true
-    attestations[id] = record
+	record.Revoked = true
+	attestations[id] = record
 }
 
 func CreatePolicy(
-    cur realm,
-    id string,
-    name string,
-    minOfficial int,
-    minPeer int,
-    allowPeer bool,
+	cur realm,
+	id string,
+	name string,
+	minOfficial int,
+	minPeer int,
+	allowPeer bool,
 ) {
-    caller := cur.Previous().Address().String()
+	caller := cur.Previous().Address().String()
 
-    if !isAdmin(caller) {
-        panic("admin only")
-    }
-    if _, exists := policies[id]; exists {
-        panic("policy already exists")
-    }
+	if !isAdmin(caller) {
+		panic("admin only")
+	}
+	if _, exists := policies[id]; exists {
+		panic("policy already exists")
+	}
 
-    policy := trustpolicy.Policy{
-        ID: id,
-        Name: name,
-        MinOfficial: minOfficial,
-        MinPeer: minPeer,
-        RequireOfficial: minOfficial > 0,
-        AllowPeer: allowPeer,
-        RequireUnexpired: true,
-    }
+	policy := trustpolicy.Policy{
+		ID:               id,
+		Name:             name,
+		MinOfficial:      minOfficial,
+		MinPeer:          minPeer,
+		RequireOfficial:  minOfficial > 0,
+		AllowPeer:        allowPeer,
+		RequireUnexpired: true,
+	}
 
-    if !policy.Validate() {
-        panic("invalid trust policy")
-    }
+	if !policy.Validate() {
+		panic("invalid trust policy")
+	}
 
-    policies[id] = policy
+	policies[id] = policy
 }
 
 func EvaluateTrust(
-    subject string,
-    credentialID string,
-    policyID string,
-    now int64,
+	cur realm,
+	subject string,
+	credentialID string,
+	policyID string,
+	now int64,
 ) bool {
-    policy, exists := policies[policyID]
-    if !exists {
-        return false
-    }
+	policy, exists := policies[policyID]
+	if !exists {
+		return false
+	}
 
-    record, exists := credentials[credentialID]
-    if !exists || record.Subject != subject {
-        return false
-    }
+	record, exists := credentials[credentialID]
+	if !exists || record.Subject != subject {
+		return false
+	}
 
-    officialCount := 0
-    peerCount := 0
+	officialCount := 0
+	peerCount := 0
 
-    for _, item := range attestations {
-        if item.CredentialID != credentialID {
-            continue
-        }
-        if item.Subject != subject {
-            continue
-        }
+	for _, item := range attestations {
+		if item.CredentialID != credentialID {
+			continue
+		}
+		if item.Subject != subject {
+			continue
+		}
 
-        if policy.RequireUnexpired && !item.IsValid(now) {
-            continue
-        }
-        if !policy.RequireUnexpired && item.Revoked {
-            continue
-        }
+		if policy.RequireUnexpired && !item.IsValid(now) {
+			continue
+		}
+		if !policy.RequireUnexpired && item.Revoked {
+			continue
+		}
 
-        if item.AttesterType == "official" {
-            officialCount++
-        } else if item.AttesterType == "peer" && policy.AllowPeer {
-            peerCount++
-        }
-    }
+		if item.AttesterType == "official" {
+			officialCount++
+		} else if item.AttesterType == "peer" && policy.AllowPeer {
+			peerCount++
+		}
+	}
 
-    return officialCount >= policy.MinOfficial &&
-        peerCount >= policy.MinPeer
+	return officialCount >= policy.MinOfficial &&
+		peerCount >= policy.MinPeer
 }
 
 func GetCredential(id string) credential.Credential {
-    record, exists := credentials[id]
-    if !exists {
-        panic("credential not found")
-    }
-    return record
+	record, exists := credentials[id]
+	if !exists {
+		panic("credential not found")
+	}
+	return record
 }
 
 func GetAttestation(id string) attestation.Attestation {
-    record, exists := attestations[id]
-    if !exists {
-        panic("attestation not found")
-    }
-    return record
+	record, exists := attestations[id]
+	if !exists {
+		panic("attestation not found")
+	}
+	return record
 }
 
 func GetPolicy(id string) trustpolicy.Policy {
-    record, exists := policies[id]
-    if !exists {
-        panic("policy not found")
-    }
-    return record
+	record, exists := policies[id]
+	if !exists {
+		panic("policy not found")
+	}
+	return record
 }
