@@ -6,6 +6,7 @@ type Attestation struct {
     Subject        string
     Attester       string
     AttesterType   string
+    IssuerID       string
     Statement      string
     IssuedAt       int64
     ExpiresAt      int64
@@ -20,6 +21,15 @@ func (a Attestation) IsValid(now int64) bool {
         return false
     }
     if a.Subject == a.Attester || a.Revoked {
+        return false
+    }
+    if a.AttesterType == "official" && a.IssuerID == "" {
+        return false
+    }
+    if a.AttesterType == "peer" && a.IssuerID != "" {
+        return false
+    }
+    if a.AttesterType != "official" && a.AttesterType != "peer" {
         return false
     }
     if a.ExpiresAt > 0 && now >= a.ExpiresAt {

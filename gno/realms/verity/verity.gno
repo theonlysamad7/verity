@@ -46,6 +46,12 @@ func RegisterIssuer(cur realm, id string, account string) {
 		panic("issuer already exists")
 	}
 
+	for _, existing := range issuers {
+		if existing.Account == account && existing.Active {
+			panic("account already registered as an active issuer")
+		}
+	}
+
 	issuers[id] = Issuer{
 		ID:      id,
 		Account: account,
@@ -125,16 +131,18 @@ func SubmitOfficialAttestation(
 		panic("expiration must be later than issuance")
 	}
 
-	authorized := false
+	issuerID := ""
 
-	for _, issuer := range issuers {
+	for registeredID, issuer := range issuers {
 		if issuer.Account == caller && issuer.Active {
-			authorized = true
-			break
+			if issuerID != "" {
+				panic("multiple active issuer registrations found")
+			}
+			issuerID = registeredID
 		}
 	}
 
-	if !authorized {
+	if issuerID == "" {
 		panic("active issuer authorization required")
 	}
 
@@ -144,6 +152,7 @@ func SubmitOfficialAttestation(
 		Subject:      record.Subject,
 		Attester:     caller,
 		AttesterType: "official",
+		IssuerID:     issuerID,
 		Statement:    statement,
 		IssuedAt:     issuedAt,
 		ExpiresAt:    expiresAt,
@@ -188,7 +197,6 @@ func SubmitPeerAttestation(
 		panic("expiration must be later than issuance")
 	}
 
-	// A peer may attest to a credential only once.
 	if hasPeerAttested(credentialID, caller) {
 		panic("peer has already attested to this credential")
 	}
@@ -291,7 +299,10 @@ func EvaluateTrust(
 		}
 
 		if item.AttesterType == "official" {
-			officialCount++
+			issuer, issuerExists := issuers[item.IssuerID]
+			if issuerExists && issuer.Active {
+				officialCount++
+			}
 		} else if item.AttesterType == "peer" && policy.AllowPeer {
 			peerCount++
 		}
@@ -324,3 +335,4 @@ func GetPolicy(id string) trustpolicy.Policy {
 	}
 	return record
 }
+
