@@ -155,3 +155,38 @@ func TestIssuerApplicationRejection(cur realm, t *testing.T) {
         t.Fatal("rejected application must not register an issuer")
     }
 }
+
+func TestIssuerApplicationManagement(cur realm, t *testing.T) {
+    admin := testutils.TestAddress("verity-admin")
+    applicant := testutils.TestAddress("applicant-3")
+
+    testing.SetRealm(testing.NewUserRealm(applicant))
+    SubmitIssuerApplication(
+        cross(cur),
+        "application-3",
+        "Withdrawable Organisation",
+        "Requests issuer authorisation",
+    )
+
+    testing.SetRealm(testing.NewUserRealm(admin))
+    applications := GetIssuerApplications(cross(cur))
+
+    found := false
+    for _, application := range applications {
+        if application.ID == "application-3" {
+            found = true
+            break
+        }
+    }
+    if !found {
+        t.Fatal("admin listing must include submitted applications")
+    }
+
+    testing.SetRealm(testing.NewUserRealm(applicant))
+    WithdrawIssuerApplication(cross(cur), "application-3")
+
+    application := GetIssuerApplication("application-3")
+    if application.Status != "withdrawn" {
+        t.Fatal("withdrawn application must have withdrawn status")
+    }
+}

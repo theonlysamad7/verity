@@ -455,3 +455,40 @@ func GetIssuerApplication(id string) IssuerApplication {
     }
     return application
 }
+
+// GetIssuerApplications returns all submitted issuer applications.
+// Access is restricted to the Verity admin.
+func GetIssuerApplications(cur realm) []IssuerApplication {
+    caller := cur.Previous().Address().String()
+
+    if !isAdmin(caller) {
+        panic("admin only")
+    }
+
+    applications := make([]IssuerApplication, 0, len(issuerApplications))
+    for _, application := range issuerApplications {
+        applications = append(applications, application)
+    }
+
+    return applications
+}
+
+// WithdrawIssuerApplication allows an applicant to withdraw
+// their own pending issuer application.
+func WithdrawIssuerApplication(cur realm, applicationID string) {
+    caller := cur.Previous().Address().String()
+
+    application, exists := issuerApplications[applicationID]
+    if !exists {
+        panic("application not found")
+    }
+    if application.Applicant != caller {
+        panic("applicant only")
+    }
+    if application.Status != "pending" {
+        panic("application is not pending")
+    }
+
+    application.Status = "withdrawn"
+    issuerApplications[applicationID] = application
+}
