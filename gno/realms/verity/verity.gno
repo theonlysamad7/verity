@@ -336,3 +336,122 @@ func GetPolicy(id string) trustpolicy.Policy {
 	return record
 }
 
+
+// IssuerApplication represents an organisation's request to become
+// an authorised Verity issuer.
+type IssuerApplication struct {
+    ID           string
+    Applicant    string
+    Organization string
+    Description  string
+    Status       string
+}
+
+var issuerApplications = map[string]IssuerApplication{}
+
+func SubmitIssuerApplication(
+    cur realm,
+    id string,
+    organization string,
+    description string,
+) {
+    caller := cur.Previous().Address().String()
+
+    if !initialized {
+        panic("verity not initialized")
+    }
+    if id == "" || organization == "" || description == "" {
+        panic("application ID, organization and description required")
+    }
+    if _, exists := issuerApplications[id]; exists {
+        panic("application already exists")
+    }
+
+    for _, issuer := range issuers {
+        if issuer.Account == caller && issuer.Active {
+            panic("account is already an active issuer")
+        }
+    }
+
+    for _, application := range issuerApplications {
+        if application.Applicant == caller && application.Status == "pending" {
+            panic("account already has a pending application")
+        }
+    }
+
+    issuerApplications[id] = IssuerApplication{
+        ID:           id,
+        Applicant:    caller,
+        Organization: organization,
+        Description:  description,
+        Status:       "pending",
+    }
+}
+
+func ApproveIssuerApplication(
+    cur realm,
+    applicationID string,
+    issuerID string,
+) {
+    caller := cur.Previous().Address().String()
+
+    if !isAdmin(caller) {
+        panic("admin only")
+    }
+
+    application, exists := issuerApplications[applicationID]
+    if !exists {
+        panic("application not found")
+    }
+    if application.Status != "pending" {
+        panic("application is not pending")
+    }
+    if issuerID == "" {
+        panic("issuer ID required")
+    }
+    if _, exists := issuers[issuerID]; exists {
+        panic("issuer already exists")
+    }
+
+    for _, existing := range issuers {
+        if existing.Account == application.Applicant && existing.Active {
+            panic("account already registered as an active issuer")
+        }
+    }
+
+    issuers[issuerID] = Issuer{
+        ID:      issuerID,
+        Account: application.Applicant,
+        Active:  true,
+    }
+
+    application.Status = "approved"
+    issuerApplications[applicationID] = application
+}
+
+func RejectIssuerApplication(cur realm, applicationID string) {
+    caller := cur.Previous().Address().String()
+
+    if !isAdmin(caller) {
+        panic("admin only")
+    }
+
+    application, exists := issuerApplications[applicationID]
+    if !exists {
+        panic("application not found")
+    }
+    if application.Status != "pending" {
+        panic("application is not pending")
+    }
+
+    application.Status = "rejected"
+    issuerApplications[applicationID] = application
+}
+
+func GetIssuerApplication(id string) IssuerApplication {
+    application, exists := issuerApplications[id]
+    if !exists {
+        panic("application not found")
+    }
+    return application
+}

@@ -79,7 +79,6 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
         t.Fatal("issuer revocation must not alter the attestation's individual revocation status")
     }
 
-    // A revoked issuer account may be registered again under a new ID.
     RegisterIssuer(cross(cur), "issuer-2", issuer.String())
 
     testing.SetRealm(testing.NewUserRealm(issuer))
@@ -95,5 +94,64 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
 
     if !EvaluateTrust(cross(cur), subject.String(), "credential-1", "official-only", 40) {
         t.Fatal("new active issuer registration must satisfy official-only policy")
+    }
+}
+
+func TestIssuerApplicationApproval(cur realm, t *testing.T) {
+    admin := testutils.TestAddress("verity-admin")
+    applicant := testutils.TestAddress("applicant-1")
+
+    testing.SetRealm(testing.NewUserRealm(applicant))
+    SubmitIssuerApplication(
+        cross(cur),
+        "application-1",
+        "Example Organisation",
+        "Verifies professional achievements",
+    )
+
+    application := GetIssuerApplication("application-1")
+    if application.Applicant != applicant.String() {
+        t.Fatal("application must record the submitting account")
+    }
+    if application.Status != "pending" {
+        t.Fatal("new application must be pending")
+    }
+
+    testing.SetRealm(testing.NewUserRealm(admin))
+    ApproveIssuerApplication(cross(cur), "application-1", "approved-issuer")
+
+    application = GetIssuerApplication("application-1")
+    if application.Status != "approved" {
+        t.Fatal("approved application must have approved status")
+    }
+
+    issuer := issuers["approved-issuer"]
+    if !issuer.Active || issuer.Account != applicant.String() {
+        t.Fatal("approval must register the applicant as an active issuer")
+    }
+}
+
+func TestIssuerApplicationRejection(cur realm, t *testing.T) {
+    admin := testutils.TestAddress("verity-admin")
+    applicant := testutils.TestAddress("applicant-2")
+
+    testing.SetRealm(testing.NewUserRealm(applicant))
+    SubmitIssuerApplication(
+        cross(cur),
+        "application-2",
+        "Rejected Organisation",
+        "Requests issuer authorisation",
+    )
+
+    testing.SetRealm(testing.NewUserRealm(admin))
+    RejectIssuerApplication(cross(cur), "application-2")
+
+    application := GetIssuerApplication("application-2")
+    if application.Status != "rejected" {
+        t.Fatal("rejected application must have rejected status")
+    }
+
+    if _, exists := issuers["rejected-issuer"]; exists {
+        t.Fatal("rejected application must not register an issuer")
     }
 }
