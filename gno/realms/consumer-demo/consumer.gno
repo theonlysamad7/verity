@@ -1,6 +1,6 @@
 package consumerdemo
 
-import "gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/verity"
+import "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity"
 
 var policyID string
 var initialized bool
@@ -32,6 +32,6 @@ func CheckApplicant(cur realm, subject string, credentialID string, now int64) b
 	)
 }
 
-func Render() string {
+func Render(path string) string {
 	return "Verity Consumer Demo: independent trust-policy evaluation"
 }

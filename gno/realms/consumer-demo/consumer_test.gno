@@ -2,7 +2,7 @@ package consumerdemo
 
 import (
 	"gno.land/p/nt/testutils/v0"
-	"gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/verity"
+	"gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity"
 	"testing"
 )
 

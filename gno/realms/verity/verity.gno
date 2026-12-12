@@ -1,9 +1,9 @@
 package verity
 
 import (
-	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/attestation"
-	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/credential"
-	"gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/trustpolicy"
+	"gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/attestation"
+	"gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/credential"
+	"gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/trustpolicy"
 )
 
 type Issuer struct {
