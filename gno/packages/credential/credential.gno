@@ -3,6 +3,7 @@ package credential
 // Credential represents an achievement submitted for verification.
 type Credential struct {
     ID           string
+    IssuerID     string
     Subject      string
     Title        string
     Description  string
@@ -16,6 +17,9 @@ type Credential struct {
 func (c Credential) Validate() error {
     if c.ID == "" {
         return ErrEmptyID{}
+    }
+    if c.IssuerID == "" {
+        return ErrEmptyIssuerID{}
     }
     if c.Subject == "" {
         return ErrEmptySubject{}
@@ -42,4 +46,10 @@ type ErrEmptyTitle struct{}
 
 func (e ErrEmptyTitle) Error() string {
     return "credential title is required"
+}
+
+type ErrEmptyIssuerID struct{}
+
+func (e ErrEmptyIssuerID) Error() string {
+    return "credential issuer ID is required"
 }

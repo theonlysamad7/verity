@@ -24,10 +24,33 @@ export interface AdenaNetwork {
   indexerUrl: string;
 }
 
+export interface AdenaTransactionResult {
+  hash?: string;
+  height?: string;
+  checkTx?: Record<string, unknown>;
+  deliverTx?: Record<string, unknown>;
+}
+
+export interface AdenaContractMessage {
+  type: "/vm.m_call";
+  value: {
+    caller: string;
+    send: string;
+    pkg_path: string;
+    func: string;
+    args: string[];
+  };
+}
+
 export interface AdenaWallet {
   AddEstablish: (name: string) => Promise<AdenaResponse<Record<string, never>>>;
   GetAccount: () => Promise<AdenaResponse<AdenaAccount>>;
   GetNetwork: () => Promise<AdenaResponse<AdenaNetwork>>;
+  DoContract: (request: {
+    messages: AdenaContractMessage[];
+    memo?: string;
+    isNotification?: boolean;
+  }) => Promise<AdenaResponse<AdenaTransactionResult>>;
 }
 
 declare global {
@@ -55,10 +78,7 @@ export async function connectAdena() {
     (approval.code === 4001 &&
       approval.message?.toLowerCase().includes("already connected"));
 
-  if (
-    approval.code !== 0 &&
-    !alreadyConnected
-  ) {
+  if (approval.code !== 0 && !alreadyConnected) {
     throw new Error(
       approval.message || "Wallet connection was not approved."
     );

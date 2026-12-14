@@ -18,17 +18,28 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
     CreatePolicy(cross(cur), "official-only", "Official Only", 1, 0, false)
     RegisterIssuer(cross(cur), "issuer-1", issuer.String())
 
-    testing.SetRealm(testing.NewUserRealm(subject))
+    testing.SetRealm(testing.NewUserRealm(issuer))
     SubmitCredential(
         cross(cur),
         "credential-1",
+        subject.String(),
         "Completed project",
         "Built and delivered a project",
         "",
         "evidence-hash-1",
     )
 
-    testing.SetRealm(testing.NewUserRealm(issuer))
+    credentialRecord := GetCredential("credential-1")
+    if credentialRecord.IssuerID != "issuer-1" {
+        t.Fatal("credential must record its issuing organisation")
+    }
+    if credentialRecord.Subject != subject.String() {
+        t.Fatal("credential must record its recipient")
+    }
+
+    if activeIssuerID(subject.String()) != "" {
+        t.Fatal("unregistered subject must not have issuer authorization")
+    }
     SubmitOfficialAttestation(
         cross(cur), "official-1", "credential-1",
         "Work independently verified", 10, 0,
@@ -69,6 +80,10 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
 
     testing.SetRealm(testing.NewUserRealm(admin))
     RevokeIssuer(cross(cur), "issuer-1")
+
+    if activeIssuerID(issuer.String()) != "" {
+        t.Fatal("revoked issuer must lose issuance authorization")
+    }
 
     if EvaluateTrust(cross(cur), subject.String(), "credential-1", "official-only", 20) {
         t.Fatal("revoked issuer's official attestation must not count")

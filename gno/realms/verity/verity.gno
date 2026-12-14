@@ -33,6 +33,11 @@ func isAdmin(caller string) bool {
 	return initialized && caller == admin
 }
 
+// GetAdmin returns the Verity realm administrator.
+func GetAdmin() string {
+    return admin
+}
+
 func RegisterIssuer(cur realm, id string, account string) {
 	caller := cur.Previous().Address().String()
 
@@ -75,33 +80,74 @@ func RevokeIssuer(cur realm, id string) {
 	issuers[id] = issuer
 }
 
+// GetIssuer returns a registered issuer by ID.
+func GetIssuer(id string) Issuer {
+    issuer, exists := issuers[id]
+    if !exists {
+        panic("issuer not found")
+    }
+    return issuer
+}
+
+// GetIssuersPublic returns all registered issuers.
+func GetIssuersPublic() []Issuer {
+    result := make([]Issuer, 0, len(issuers))
+    for _, issuer := range issuers {
+        result = append(result, issuer)
+    }
+    return result
+}
+
+// activeIssuerID returns the active issuer registration for an account.
+func activeIssuerID(account string) string {
+        issuerID := ""
+
+        for id, issuer := range issuers {
+                if issuer.Account == account && issuer.Active {
+                        if issuerID != "" {
+                                panic("multiple active issuer registrations found")
+                        }
+                        issuerID = id
+                }
+        }
+
+        return issuerID
+}
+
 func SubmitCredential(
-	cur realm,
-	id string,
-	title string,
-	description string,
-	evidenceURI string,
-	evidenceHash string,
+        cur realm,
+        id string,
+        subject string,
+        title string,
+        description string,
+        evidenceURI string,
+        evidenceHash string,
 ) {
-	caller := cur.Previous().Address().String()
+        caller := cur.Previous().Address().String()
+        issuerID := activeIssuerID(caller)
 
-	record := credential.Credential{
-		ID:           id,
-		Subject:      caller,
-		Title:        title,
-		Description:  description,
-		EvidenceURI:  evidenceURI,
-		EvidenceHash: evidenceHash,
-	}
+        if issuerID == "" {
+                panic("active issuer authorization required")
+        }
 
-	if err := record.Validate(); err != nil {
-		panic(err.Error())
-	}
-	if _, exists := credentials[id]; exists {
-		panic("credential already exists")
-	}
+        record := credential.Credential{
+                ID:           id,
+                IssuerID:     issuerID,
+                Subject:      subject,
+                Title:        title,
+                Description:  description,
+                EvidenceURI:  evidenceURI,
+                EvidenceHash: evidenceHash,
+        }
 
-	credentials[id] = record
+        if err := record.Validate(); err != nil {
+                panic(err.Error())
+        }
+        if _, exists := credentials[id]; exists {
+                panic("credential already exists")
+        }
+
+        credentials[id] = record
 }
 
 func SubmitOfficialAttestation(
@@ -465,6 +511,17 @@ func GetIssuerApplications(cur realm) []IssuerApplication {
         panic("admin only")
     }
 
+    applications := make([]IssuerApplication, 0, len(issuerApplications))
+    for _, application := range issuerApplications {
+        applications = append(applications, application)
+    }
+
+    return applications
+}
+
+// GetIssuerApplicationsPublic returns all submitted issuer applications.
+// Application records are publicly readable; approval and rejection remain admin-only.
+func GetIssuerApplicationsPublic() []IssuerApplication {
     applications := make([]IssuerApplication, 0, len(issuerApplications))
     for _, application := range issuerApplications {
         applications = append(applications, application)

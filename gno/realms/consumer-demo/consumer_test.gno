@@ -17,19 +17,19 @@ func TestIndependentTrustEvaluation(cur realm, t *testing.T) {
 	verity.CreatePolicy(cross(cur), "hiring", "Hiring Policy", 1, 0, false)
 	verity.RegisterIssuer(cross(cur), "issuer-1", issuer.String())
 
-	// A user submits a credential.
-	testing.SetRealm(testing.NewUserRealm(subject))
+	// An authorized issuer creates a credential for the subject.
+	testing.SetRealm(testing.NewUserRealm(issuer))
 	verity.SubmitCredential(
 		cross(cur),
 		"credential-1",
+		subject.String(),
 		"Completed project",
 		"Project delivered successfully",
 		"",
 		"evidence-hash-1",
 	)
 
-	// An authorized issuer verifies the credential.
-	testing.SetRealm(testing.NewUserRealm(issuer))
+	// The issuer verifies the credential.
 	verity.SubmitOfficialAttestation(
 		cross(cur),
 		"official-1",

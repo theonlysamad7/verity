@@ -5,12 +5,14 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 
 export default function Page() {
+  const [recipient, setRecipient] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [evidenceURI, setEvidenceURI] = useState("");
   const [evidenceHash, setEvidenceHash] = useState("");
 
   const fieldsComplete =
+    recipient.trim() !== "" &&
     title.trim() !== "" &&
     description.trim() !== "" &&
     evidenceURI.trim() !== "" &&
@@ -54,6 +56,24 @@ export default function Page() {
           </div>
 
           <form onSubmit={(event) => event.preventDefault()} className="space-y-6">
+            <div>
+              <label htmlFor="credential-recipient" className="mb-2 block text-sm font-medium text-zinc-200">
+                Recipient Gno address
+              </label>
+              <input
+                id="credential-recipient"
+                value={recipient}
+                onChange={(event) => setRecipient(event.target.value)}
+                placeholder="g1..."
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 font-mono text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-500/10"
+              />
+              <p className="mt-2 text-xs leading-5 text-zinc-500">
+                The wallet address of the person receiving this credential.
+              </p>
+            </div>
+
             <div>
               <label htmlFor="credential-title" className="mb-2 block text-sm font-medium text-zinc-200">
                 Credential title
@@ -124,12 +144,12 @@ export default function Page() {
                 <span className="mt-0.5 text-violet-300">◇</span>
                 <div>
                   <p className="text-sm font-medium text-violet-100">
-                    On-chain submission is not enabled yet
+                    Issuance is pending the Verity contract upgrade
                   </p>
                   <p className="mt-1 text-xs leading-6 text-zinc-400">
-                    Your form is currently a local draft. Connect a wallet and
-                    integrate the Verity Gno realm before submitting a record
-                    to the blockchain.
+                    This form is currently a local draft. The upgraded Verity
+                    Gno realm must be deployed before issuer-authorized
+                    credential submissions can be enabled.
                   </p>
                 </div>
               </div>
