@@ -2,7 +2,7 @@ package verity
 
 import (
 	"gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/attestation"
-	credential "gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/credential_v2"
+	credential "gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/credential/v2"
 	"gno.land/p/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/trustpolicy"
 )
 
