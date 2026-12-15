@@ -78,7 +78,7 @@ export default function Home() {
 
             <p className="mt-4 max-w-xl text-sm leading-7 text-zinc-300/75 sm:text-base">
               Manage credentials, provide attestations and independently
-              evaluate trust — all in one place.
+              evaluate trust, all in one place.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
