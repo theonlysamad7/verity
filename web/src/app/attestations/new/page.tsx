@@ -3,19 +3,74 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { submitOfficialAttestation } from "@/lib/verity";
 
 export default function Page() {
   const [credentialID, setCredentialID] = useState("");
-  const [attesterType, setAttesterType] = useState("peer");
+  const [attesterType, setAttesterType] = useState("official");
   const [statement, setStatement] = useState("");
   const [issuedAt, setIssuedAt] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<{
+    attestationID: string;
+    transactionHash: string;
+    height: string | number;
+  } | null>(null);
 
   const complete =
     credentialID.trim() !== "" &&
     statement.trim() !== "" &&
     issuedAt !== "" &&
     (!expiresAt || expiresAt >= issuedAt);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setResult(null);
+
+    if (attesterType !== "official") {
+      setError("Peer attestation submission is not connected yet. Select Official attestation.");
+      return;
+    }
+
+    if (!complete) {
+      setError("Please complete all required fields and check the dates.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const issuedTimestamp = Math.floor(
+        new Date(`${issuedAt}T00:00:00Z`).getTime() / 1000
+      );
+
+      const expiryTimestamp = expiresAt
+        ? Math.floor(new Date(`${expiresAt}T23:59:59Z`).getTime() / 1000)
+        : 0;
+
+      const response = await submitOfficialAttestation(
+        credentialID,
+        statement,
+        issuedTimestamp,
+        expiryTimestamp
+      );
+
+      setResult({
+        attestationID: response.attestationID,
+        transactionHash: response.transactionHash,
+        height: response.height,
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Attestation submission failed."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <AppShell>
@@ -49,7 +104,7 @@ export default function Page() {
             </p>
           </div>
 
-          <form onSubmit={(event) => event.preventDefault()} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="credential-id" className="mb-2 block text-sm font-medium text-zinc-200">
                 Credential ID
@@ -59,6 +114,7 @@ export default function Page() {
                 value={credentialID}
                 onChange={(event) => setCredentialID(event.target.value)}
                 placeholder="Enter the ID of the credential"
+                required
                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-500/10"
               />
             </div>
@@ -100,8 +156,8 @@ export default function Page() {
               </div>
               <p className="mt-3 text-xs leading-5 text-zinc-500">
                 {attesterType === "official"
-                  ? "Official attestations require an active issuer registration in the Verity realm."
-                  : "Peer attestations are subject to the credential's applicable trust policy."}
+                  ? "Requires an active issuer registration and an Adena wallet connected to Gno Onyx."
+                  : "Peer attestation submission is not connected yet."}
               </p>
             </div>
 
@@ -116,6 +172,7 @@ export default function Page() {
                 placeholder="Describe what you are attesting to..."
                 rows={5}
                 maxLength={2000}
+                required
                 className="w-full resize-y rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-500/10"
               />
               <p className="mt-2 text-right text-[10px] text-zinc-600">
@@ -133,6 +190,7 @@ export default function Page() {
                   type="date"
                   value={issuedAt}
                   onChange={(event) => setIssuedAt(event.target.value)}
+                  required
                   className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-violet-400/50"
                 />
               </div>
@@ -158,14 +216,37 @@ export default function Page() {
               </p>
             )}
 
+            {error && (
+              <div className="rounded-xl border border-red-400/20 bg-red-500/[0.07] p-4 text-sm text-red-200">
+                {error}
+              </div>
+            )}
+
+            {result && (
+              <div className="space-y-2 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
+                <p className="text-sm font-semibold text-emerald-200">
+                  Attestation submitted successfully
+                </p>
+                <p className="break-all text-xs text-zinc-300">
+                  Attestation ID: {result.attestationID}
+                </p>
+                <p className="break-all text-xs text-zinc-400">
+                  Transaction: {result.transactionHash || "Hash not returned"}
+                </p>
+                <p className="text-xs text-zinc-400">
+                  Block height: {result.height || "Not returned"}
+                </p>
+              </div>
+            )}
+
             <div className="rounded-xl border border-violet-300/10 bg-violet-500/[0.045] p-4">
               <p className="text-sm font-medium text-violet-100">
-                On-chain attestation is not enabled yet
+                On-chain official attestation
               </p>
               <p className="mt-1 text-xs leading-6 text-zinc-400">
-                This form is a local draft. Wallet integration and connection
-                to the Verity Gno realm are required before an attestation
-                can be recorded.
+                Submission requires an active approved issuer wallet connected
+                to Gno Onyx. Confirm the credential ID and statement before
+                approving the transaction in Adena.
               </p>
             </div>
 
@@ -178,11 +259,10 @@ export default function Page() {
               </Link>
               <button
                 type="submit"
-                disabled={!complete}
-                title="Gno integration is not enabled yet"
-                className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white opacity-50 shadow-lg shadow-violet-950/30"
+                disabled={!complete || submitting || attesterType !== "official"}
+                className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Submission unavailable
+                {submitting ? "Submitting..." : "Submit official attestation"}
               </button>
             </div>
           </form>

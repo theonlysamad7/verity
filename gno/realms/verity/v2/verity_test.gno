@@ -49,6 +49,7 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
     CreatePolicy(cross(cur), "hiring", "Hiring Policy", 1, 1, true)
     CreatePolicy(cross(cur), "official-only", "Official Only", 1, 0, false)
     RegisterIssuer(cross(cur), "issuer-1", issuer.String())
+    RegisterIssuer(cross(cur), "issuer-2", peer.String())
 
     testing.SetRealm(testing.NewUserRealm(issuer))
     SubmitCredential(
@@ -72,17 +73,17 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
     if activeIssuerID(subject.String()) != "" {
         t.Fatal("unregistered subject must not have issuer authorization")
     }
+    testing.SetRealm(testing.NewUserRealm(peer))
     SubmitOfficialAttestation(
         cross(cur), "official-1", "credential-1",
         "Work independently verified", 10, 0,
     )
 
     official := GetAttestation("official-1")
-    if official.IssuerID != "issuer-1" {
-        t.Fatal("official attestation must record its issuer ID")
+    if official.IssuerID != "issuer-2" {
+        t.Fatal("official attestation must record the independent issuer ID")
     }
 
-    testing.SetRealm(testing.NewUserRealm(peer))
     SubmitPeerAttestation(
         cross(cur), "peer-1", "credential-1",
         "Contribution confirmed", 10, 0,
@@ -111,14 +112,14 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
     }
 
     testing.SetRealm(testing.NewUserRealm(admin))
-    RevokeIssuer(cross(cur), "issuer-1")
+    RevokeIssuer(cross(cur), "issuer-2")
 
-    if activeIssuerID(issuer.String()) != "" {
-        t.Fatal("revoked issuer must lose issuance authorization")
+    if activeIssuerID(peer.String()) != "" {
+        t.Fatal("revoked independent issuer must lose issuance authorization")
     }
 
     if EvaluateTrust(cross(cur), subject.String(), "credential-1", "official-only", 20) {
-        t.Fatal("revoked issuer's official attestation must not count")
+        t.Fatal("revoked independent issuer's official attestation must not count")
     }
 
     official = GetAttestation("official-1")
@@ -126,7 +127,8 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
         t.Fatal("issuer revocation must not alter the attestation's individual revocation status")
     }
 
-    RegisterIssuer(cross(cur), "issuer-2", issuer.String())
+    RevokeIssuer(cross(cur), "issuer-1")
+    RegisterIssuer(cross(cur), "issuer-3", issuer.String())
 
     testing.SetRealm(testing.NewUserRealm(issuer))
     SubmitOfficialAttestation(
@@ -135,7 +137,7 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
     )
 
     reissued := GetAttestation("official-2")
-    if reissued.IssuerID != "issuer-2" {
+    if reissued.IssuerID != "issuer-3" {
         t.Fatal("new official attestation must reference the new issuer ID")
     }
 

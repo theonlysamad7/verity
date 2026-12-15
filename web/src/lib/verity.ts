@@ -3,7 +3,7 @@
 import { getAdena } from "@/lib/adena";
 
 export const VERITY_REALM =
-  "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity";
+  "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity/v2";
 
 const VERITY_RPC = "https://onyx.rpc.onbloc.xyz";
 const ADMIN_ADDRESS =
@@ -276,6 +276,72 @@ export async function submitCredential(
     issuerID: issuer.ID,
     issuer: account.address,
     subject: recipient,
+    transactionHash: response.data?.hash ?? "",
+    height: response.data?.height ?? "",
+  };
+}
+
+export async function submitOfficialAttestation(
+  credentialID: string,
+  statement: string,
+  issuedAt: number,
+  expiresAt: number
+) {
+  const targetCredential = credentialID.trim();
+  const attestationStatement = statement.trim();
+
+  if (!targetCredential || !attestationStatement) {
+    throw new Error("Credential ID and statement are required.");
+  }
+
+  if (!issuedAt || (expiresAt > 0 && expiresAt <= issuedAt)) {
+    throw new Error("Please provide valid issuance and expiry dates.");
+  }
+
+  const { wallet, account } = await getWalletContext();
+  const state = await getVerityState();
+
+  const issuer = state.issuers.find(
+    (item) => item.Account === account.address && item.Active
+  );
+
+  if (!issuer) {
+    throw new Error("Your connected wallet is not an active approved issuer.");
+  }
+
+  const attestationID = `verity-attestation-${crypto.randomUUID()}`;
+
+  const response = await wallet.DoContract({
+    messages: [{
+      type: "/vm.m_call",
+      value: {
+        caller: account.address,
+        send: "",
+        pkg_path: VERITY_REALM,
+        func: "SubmitOfficialAttestation",
+        args: [
+          attestationID,
+          targetCredential,
+          attestationStatement,
+
+          String(issuedAt),
+          String(expiresAt),
+        ],
+      },
+    }],
+    memo: "Verity official attestation",
+    isNotification: true,
+  });
+
+  if (response.code !== 0 || response.status !== "success") {
+    throw new Error(response.message || "Official attestation failed.");
+  }
+
+  return {
+    attestationID,
+    credentialID: targetCredential,
+    issuerID: issuer.ID,
+    attester: account.address,
     transactionHash: response.data?.hash ?? "",
     height: response.data?.height ?? "",
   };

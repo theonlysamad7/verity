@@ -192,6 +192,10 @@ func SubmitOfficialAttestation(
 		panic("active issuer authorization required")
 	}
 
+	if issuerID == record.IssuerID {
+		panic("independent issuer attestation required")
+	}
+
 	attestations[id] = attestation.Attestation{
 		ID:           id,
 		CredentialID: credentialID,
