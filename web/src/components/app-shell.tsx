@@ -153,13 +153,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="h-[1.5px] w-[17px] rounded-full bg-violet-200" />
           </button>
 
-          <div>
-            <p className="text-[10px] font-semibold tracking-[0.23em] text-violet-300/80">
-              VERITY WORKSPACE
-            </p>
-            <p className="mt-1 text-sm font-medium text-white">
-              Trust, backed by evidence.
-            </p>
+          <div className="flex items-center gap-3">
+            <img
+              src="/verity-logo.png"
+              alt="Verity"
+              className="h-10 w-10 shrink-0 rounded-2xl object-contain drop-shadow-[0_0_12px_rgba(139,92,246,0.35)]"
+            />
+            <div>
+              <p className="text-[10px] font-semibold tracking-[0.23em] text-violet-300/80">
+                VERITY WORKSPACE
+              </p>
+              <p className="mt-1 text-sm font-medium text-white">
+                Trust, backed by evidence.
+              </p>
+            </div>
           </div>
         </div>
 
