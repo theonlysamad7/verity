@@ -17,6 +17,20 @@ export interface IssuerApplication {
   Status: string;
 }
 
+
+export interface Credential {
+  ID: string;
+  IssuerID: string;
+  Subject: string;
+  Title: string;
+  Description: string;
+  EvidenceURI: string;
+  EvidenceHash: string;
+  CreatedAt: number;
+  IssuedAt: number;
+  ExpiresAt: number;
+}
+
 export interface Issuer {
   ID: string;
   Account: string;
@@ -152,10 +166,12 @@ export async function getVerityState() {
   const applicationMapID = String(
     packageValue("issuerApplications") ?? ""
   );
+  const credentialMapID = String(packageValue("credentials") ?? "");
 
-  const [issuerEntries, applicationEntries] = await Promise.all([
+  const [issuerEntries, applicationEntries, credentialEntries] = await Promise.all([
     readMap(issuerMapID),
     readMap(applicationMapID),
+    readMap(credentialMapID),
   ]);
 
   const [issuers, applications] = await Promise.all([
@@ -183,11 +199,30 @@ export async function getVerityState() {
     ),
   ]);
 
+  const credentials = await Promise.all(
+    credentialEntries.map(async ({ objectID }) => {
+      const fields = await readStructFields(objectID);
+      return {
+        ID: String(fields[0] ?? ""),
+        IssuerID: String(fields[1] ?? ""),
+        Subject: String(fields[2] ?? ""),
+        Title: String(fields[3] ?? ""),
+        Description: String(fields[4] ?? ""),
+        EvidenceURI: String(fields[5] ?? ""),
+        EvidenceHash: String(fields[6] ?? ""),
+        CreatedAt: Number(fields[7] ?? 0),
+        IssuedAt: Number(fields[8] ?? 0),
+        ExpiresAt: Number(fields[9] ?? 0),
+      } satisfies Credential;
+    })
+  );
+
   return {
     admin,
     isAdminAddress: admin === ADMIN_ADDRESS,
     issuers,
     applications,
+    credentials,
   };
 }
 

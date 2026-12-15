@@ -17,6 +17,7 @@ const sections = [
     label: "CREDENTIALS",
     items: [
       { label: "My credentials", href: "/credentials", icon: "◇" },
+      { label: "Issued credentials", href: "/issued-credentials", icon: "✧" },
       { label: "Submit credential", href: "/credentials/new", icon: "+" },
     ],
   },
@@ -155,15 +156,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             Learn more
           </Link>
 
-          <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-3 text-sm text-zinc-600">
-            <span className="flex h-7 w-7 items-center justify-center text-lg">
-              ◉
-            </span>
-            Wallet integration
-            <span className="ml-auto text-[9px] uppercase tracking-wider text-zinc-700">
-              Soon
-            </span>
-          </div>
+
 
           <p className="px-3 pb-1 text-[10px] tracking-[0.16em] text-zinc-700">
             VERITY · GNOLAND
