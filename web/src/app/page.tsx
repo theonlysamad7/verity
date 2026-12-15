@@ -1,36 +1,10 @@
-import Link from "next/link";
-import { AppShell } from "@/components/app-shell";
+"use client";
 
-const metrics = [
-  {
-    label: "My credentials",
-    value: "—",
-    note: "Your submitted records",
-    icon: "◇",
-    href: "/credentials",
-  },
-  {
-    label: "Attestations",
-    value: "—",
-    note: "Official and peer evidence",
-    icon: "✳",
-    href: "/attestations",
-  },
-  {
-    label: "Trust policies",
-    value: "—",
-    note: "Evaluation frameworks",
-    icon: "◎",
-    href: "/policies",
-  },
-  {
-    label: "Issuer status",
-    value: "—",
-    note: "Authorization overview",
-    icon: "⌘",
-    href: "/issuers",
-  },
-];
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app-shell";
+import { getAdena } from "@/lib/adena";
+import { getVerityState } from "@/lib/verity";
 
 const actions = [
   {
@@ -57,6 +31,126 @@ const actions = [
 ];
 
 export default function Home() {
+  const [dashboardMetrics, setDashboardMetrics] = useState({
+    credentials: "Loading",
+    attestations: "Loading",
+    policies: "Loading",
+    issuerStatus: "Loading",
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        const state = await getVerityState();
+        const wallet = getAdena();
+        let address = "";
+
+        if (wallet) {
+          const account = await wallet.GetAccount();
+          if (
+            account.code === 0 &&
+            account.status === "success" &&
+            account.data?.address
+          ) {
+            address = account.data.address;
+          }
+        }
+
+        if (cancelled) return;
+
+        if (!address) {
+          setDashboardMetrics({
+            credentials: "Connect",
+            attestations: "Connect",
+            policies: String(state.policies.length),
+            issuerStatus: "Connect",
+          });
+          return;
+        }
+
+        const normalizedAddress = address.toLowerCase();
+
+        const credentials = state.credentials.filter(
+          (item) => item.Subject.toLowerCase() === normalizedAddress
+        ).length;
+
+        const attestations = state.attestations.filter(
+          (item) => item.Attester.toLowerCase() === normalizedAddress
+        ).length;
+
+        const issuer = state.issuers.find(
+          (item) => item.Account.toLowerCase() === normalizedAddress
+        );
+
+        setDashboardMetrics({
+          credentials: String(credentials),
+          attestations: String(attestations),
+          policies: String(state.policies.length),
+          issuerStatus: issuer
+            ? issuer.Active
+              ? "Approved"
+              : "Inactive"
+            : "Not registered",
+        });
+      } catch (error) {
+        console.error("Unable to load dashboard metrics:", error);
+        if (!cancelled) {
+          setDashboardMetrics({
+            credentials: "Unavailable",
+            attestations: "Unavailable",
+            policies: "Unavailable",
+            issuerStatus: "Unavailable",
+          });
+        }
+      }
+    }
+
+    // Initial asynchronous realm read.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadDashboard();
+
+    const handleFocus = () => void loadDashboard();
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
+
+  const metrics = [
+    {
+      label: "My credentials",
+      value: dashboardMetrics.credentials,
+      note: "Credentials linked to your wallet",
+      icon: "◇",
+      href: "/credentials",
+    },
+    {
+      label: "Attestations",
+      value: dashboardMetrics.attestations,
+      note: "Submitted by your wallet",
+      icon: "✳",
+      href: "/attestations",
+    },
+    {
+      label: "Trust policies",
+      value: dashboardMetrics.policies,
+      note: "Evaluation frameworks on Verity",
+      icon: "◎",
+      href: "/policies",
+    },
+    {
+      label: "Issuer status",
+      value: dashboardMetrics.issuerStatus,
+      note: "Your issuer registration",
+      icon: "⌘",
+      href: "/issuers",
+    },
+  ];
+
   return (
     <AppShell>
       <div className="space-y-10">
@@ -112,7 +206,7 @@ export default function Home() {
               </h2>
             </div>
             <span className="text-[11px] text-zinc-600">
-              Live data appears after connection
+              Live counts from the Verity realm
             </span>
           </div>
 

@@ -39,6 +39,10 @@ const sections = [
     label: "ISSUERS",
     items: [{ label: "Issuer centre", href: "/issuers", icon: "⌘" }],
   },
+  {
+    label: "INFORMATION",
+    items: [{ label: "About", href: "/about", icon: "ⓘ" }],
+  },
 ];
 
 export function Sidebar({ open, onClose }: SidebarProps) {

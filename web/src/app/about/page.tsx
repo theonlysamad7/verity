@@ -45,9 +45,11 @@ const steps = [
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-300/25 bg-gradient-to-br from-violet-500 to-purple-800 shadow-lg shadow-violet-500/20">
-        <span className="text-lg font-semibold text-white">V</span>
-      </div>
+      <img
+        src="/verity-logo.png"
+        alt="Verity logo"
+        className="h-10 w-10 rounded-xl object-contain"
+      />
       <span className="text-lg font-semibold tracking-[0.18em] text-white">
         VERITY
       </span>
@@ -70,26 +72,14 @@ export default function Home() {
 
       {/* Navigation */}
       <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-        <Brand />
-
-        <nav className="hidden items-center gap-9 text-sm text-zinc-400 md:flex">
-          <a href="#features" className="transition hover:text-white">
-            Features
-          </a>
-          <a href="#how-it-works" className="transition hover:text-white">
-            How it works
-          </a>
-          <a href="#about" className="transition hover:text-white">
-            About
-          </a>
-        </nav>
-
         <Link
           href="/"
           className="gradient-button inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
         >
           <span>←</span> Back to dashboard
         </Link>
+
+        <Brand />
       </header>
 
       {/* Hero */}
