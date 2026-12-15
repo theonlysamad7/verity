@@ -254,17 +254,6 @@ export default function Page() {
             </p>
           </div>
 
-          <button
-            onClick={handleConnect}
-            disabled={connecting}
-            className="gradient-button rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
-          >
-            {connecting
-              ? "Connecting..."
-              : isAdmin
-                ? "Administrator connected"
-                : "Connect Adena"}
-          </button>
         </div>
 
         {walletAddress && (

@@ -37,6 +37,19 @@ export interface Issuer {
   Active: boolean;
 }
 
+export interface Attestation {
+  ID: string;
+  CredentialID: string;
+  Subject: string;
+  Attester: string;
+  AttesterType: string;
+  IssuerID: string;
+  Statement: string;
+  IssuedAt: number;
+  ExpiresAt: number;
+  Revoked: boolean;
+}
+
 interface GnoValue {
   T?: Record<string, unknown>;
   V?: Record<string, unknown>;
@@ -163,15 +176,23 @@ export async function getVerityState() {
 
   const admin = String(packageValue("admin") ?? "");
   const issuerMapID = String(packageValue("issuers") ?? "");
-  const applicationMapID = String(
-    packageValue("issuerApplications") ?? ""
-  );
+  const applicationMapID = String(packageValue("issuerApplications") ?? "");
   const credentialMapID = String(packageValue("credentials") ?? "");
+  const attestationMapID = String(packageValue("attestations") ?? "");
+  const policyMapID = String(packageValue("policies") ?? "");
 
-  const [issuerEntries, applicationEntries, credentialEntries] = await Promise.all([
+  const [
+    issuerEntries,
+    applicationEntries,
+    credentialEntries,
+    attestationEntries,
+    policyEntries,
+  ] = await Promise.all([
     readMap(issuerMapID),
     readMap(applicationMapID),
     readMap(credentialMapID),
+    readMap(attestationMapID),
+    readMap(policyMapID),
   ]);
 
   const [issuers, applications] = await Promise.all([
@@ -217,12 +238,47 @@ export async function getVerityState() {
     })
   );
 
+  const attestations = await Promise.all(
+    attestationEntries.map(async ({ objectID }) => {
+      const fields = await readStructFields(objectID);
+      return {
+        ID: String(fields[0] ?? ""),
+        CredentialID: String(fields[1] ?? ""),
+        Subject: String(fields[2] ?? ""),
+        Attester: String(fields[3] ?? ""),
+        AttesterType: String(fields[4] ?? ""),
+        IssuerID: String(fields[5] ?? ""),
+        Statement: String(fields[6] ?? ""),
+        IssuedAt: Number(fields[7] ?? 0),
+        ExpiresAt: Number(fields[8] ?? 0),
+        Revoked: Boolean(fields[9]),
+      } satisfies Attestation;
+    })
+  );
+
+  const policies = await Promise.all(
+    policyEntries.map(async ({ objectID }) => {
+      const fields = await readStructFields(objectID);
+      return {
+        ID: String(fields[0] ?? ""),
+        Name: String(fields[1] ?? ""),
+        MinOfficial: Number(fields[2] ?? 0),
+        MinPeer: Number(fields[3] ?? 0),
+        RequireOfficial: Boolean(fields[4]),
+        AllowPeer: Boolean(fields[5]),
+        RequireUnexpired: Boolean(fields[6]),
+      } satisfies TrustPolicy;
+    })
+  );
+
   return {
     admin,
     isAdminAddress: admin === ADMIN_ADDRESS,
     issuers,
     applications,
     credentials,
+    attestations,
+    policies,
   };
 }
 
@@ -382,6 +438,81 @@ export async function submitOfficialAttestation(
   };
 }
 
+export async function submitPeerAttestation(
+  credentialID: string,
+  statement: string
+) {
+  const targetCredential = credentialID.trim();
+  const attestationStatement = statement.trim();
+
+  if (!targetCredential || !attestationStatement) {
+    throw new Error("Credential and statement are required.");
+  }
+
+  const { wallet, account } = await getWalletContext();
+  const attestationID = `verity-attestation-${crypto.randomUUID()}`;
+  const issuedAt = Math.floor(Date.now() / 1000);
+
+  const response = await wallet.DoContract({
+    messages: [{
+      type: "/vm.m_call",
+      value: {
+        caller: account.address,
+        send: "",
+        pkg_path: VERITY_REALM,
+        func: "SubmitPeerAttestation",
+        args: [
+          attestationID,
+          targetCredential,
+          attestationStatement,
+          String(issuedAt),
+          "0",
+        ],
+      },
+    }],
+    memo: "Verity peer attestation",
+    isNotification: true,
+  });
+
+  if (response.code !== 0 || response.status !== "success") {
+    throw new Error(response.message || "Peer attestation failed.");
+  }
+
+  return {
+    attestationID,
+    transactionHash: response.data?.hash ?? "",
+    height: response.data?.height ?? "",
+  };
+}
+
+export async function revokeAttestation(attestationID: string) {
+  const { wallet, account } = await getWalletContext();
+
+  const response = await wallet.DoContract({
+    messages: [{
+      type: "/vm.m_call",
+      value: {
+        caller: account.address,
+        send: "",
+        pkg_path: VERITY_REALM,
+        func: "RevokeAttestation",
+        args: [attestationID],
+      },
+    }],
+    memo: "Verity attestation revocation",
+    isNotification: true,
+  });
+
+  if (response.code !== 0 || response.status !== "success") {
+    throw new Error(response.message || "Attestation revocation failed.");
+  }
+
+  return {
+    transactionHash: response.data?.hash ?? "",
+    height: response.data?.height ?? "",
+  };
+}
+
 export async function submitIssuerApplication(
   organization: string,
   description: string
@@ -470,4 +601,127 @@ export async function reviewIssuerApplication(
     transactionHash: response.data?.hash ?? "",
     height: response.data?.height ?? "",
   };
+}
+
+export interface TrustPolicy {
+  ID: string;
+  Name: string;
+  MinOfficial: number;
+  MinPeer: number;
+  RequireOfficial: boolean;
+  AllowPeer: boolean;
+  RequireUnexpired: boolean;
+}
+
+export async function createTrustPolicy(
+  id: string,
+  name: string,
+  minOfficial: number,
+  minPeer: number,
+  allowPeer: boolean
+) {
+  const policyID = id.trim();
+  const policyName = name.trim();
+
+  if (!policyID || !policyName) {
+    throw new Error("Policy ID and name are required.");
+  }
+
+  if (
+    minOfficial < 0 ||
+    minPeer < 0 ||
+    !Number.isInteger(minOfficial) ||
+    !Number.isInteger(minPeer) ||
+    (!allowPeer && minPeer > 0)
+  ) {
+    throw new Error("Please provide valid policy requirements.");
+  }
+
+  const { wallet, account } = await getWalletContext();
+  const state = await getVerityState();
+
+  if (account.address !== state.admin) {
+    throw new Error("Only the Verity administrator can create policies.");
+  }
+
+  const response = await wallet.DoContract({
+    messages: [{
+      type: "/vm.m_call",
+      value: {
+        caller: account.address,
+        send: "",
+        pkg_path: VERITY_REALM,
+        func: "CreatePolicy",
+        args: [
+          policyID,
+          policyName,
+          String(minOfficial),
+          String(minPeer),
+          String(allowPeer),
+        ],
+      },
+    }],
+    memo: "Verity trust policy creation",
+    isNotification: true,
+  });
+
+  if (response.code !== 0 || response.status !== "success") {
+    throw new Error(response.message || "Policy creation failed.");
+  }
+
+  return {
+    policyID,
+    transactionHash: response.data?.hash ?? "",
+    height: response.data?.height ?? "",
+  };
+}
+
+export async function evaluateCredentialTrust(
+  subject: string,
+  credentialID: string,
+  policyID: string,
+  now = Math.floor(Date.now() / 1000)
+) {
+  const targetSubject = subject.trim();
+  const targetCredential = credentialID.trim();
+  const targetPolicy = policyID.trim();
+
+  if (!targetSubject || !targetCredential || !targetPolicy) {
+    throw new Error("Subject, credential, and policy are required.");
+  }
+
+  if (!Number.isSafeInteger(now) || now < 0) {
+    throw new Error("Invalid evaluation timestamp.");
+  }
+
+  const expression =
+    `${VERITY_REALM}.EvaluateTrust(` +
+    `${JSON.stringify(targetSubject)}, ` +
+    `${JSON.stringify(targetCredential)}, ` +
+    `${JSON.stringify(targetPolicy)}, ` +
+    `${now})`;
+
+  const response = await queryGno("vm/qeval_json", expression);
+  const results = Array.isArray(response)
+    ? response
+    : response?.results;
+
+  if (!Array.isArray(results) || results.length !== 1) {
+    throw new Error("Unexpected trust evaluation response.");
+  }
+
+  const typed = results[0] as GnoValue & {
+    T?: { value?: string };
+  };
+
+  if (typed.T?.value !== "4") {
+    throw new Error("Trust evaluation did not return a Gno boolean.");
+  }
+
+  const accepted =
+    typeof typed.N === "string" &&
+    Uint8Array.from(atob(typed.N), char => char.charCodeAt(0))
+      .some(byte => byte !== 0);
+
+  return { accepted };
 }

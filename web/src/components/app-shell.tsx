@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "./sidebar";
 import {
   connectAdena,
@@ -16,6 +16,51 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [walletMenuOpen, setWalletMenuOpen] = useState(false);
+
+  const restoreWallet = useCallback(async () => {
+    const wallet = getAdena();
+    if (!wallet) return;
+
+    try {
+      const [accountResult, networkResult] = await Promise.all([
+        wallet.GetAccount(),
+        wallet.GetNetwork(),
+      ]);
+
+      if (
+        accountResult.code === 0 &&
+        accountResult.status === "success" &&
+        networkResult.code === 0 &&
+        networkResult.status === "success" &&
+        accountResult.data?.address
+      ) {
+        setAccount(accountResult.data);
+        setNetwork(networkResult.data);
+      }
+    } catch (err) {
+      console.warn("[Verity] Could not restore Adena session:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    void restoreWallet();
+
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        void restoreWallet();
+      }
+    };
+
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [restoreWallet]);
 
   const connected = Boolean(account && network);
 
