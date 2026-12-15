@@ -3,7 +3,7 @@
 import { getAdena } from "@/lib/adena";
 
 export const VERITY_REALM =
-  "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity/v2";
+  "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity/v3";
 
 const VERITY_RPC = "https://onyx.rpc.onbloc.xyz";
 const ADMIN_ADDRESS =
