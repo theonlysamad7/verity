@@ -69,9 +69,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             tabIndex={open ? 0 : -1}
             className="flex items-center gap-3"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-300/25 bg-gradient-to-br from-violet-500 via-purple-700 to-[#25133F] text-xl font-semibold text-white shadow-lg shadow-violet-950/40">
-              V
-            </span>
+            <img
+              src="/verity-logo.png"
+              alt="Verity logo"
+              className="h-11 w-11 rounded-xl object-contain"
+            />
             <span className="text-lg font-semibold tracking-[0.2em] text-white">
               VERITY
             </span>
@@ -109,22 +111,17 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       href={item.href}
                       onClick={onClose}
                       tabIndex={open ? 0 : -1}
-                      aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 text-sm transition-all duration-200 ${
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
                         active
-                          ? "border-violet-300/20 bg-gradient-to-r from-violet-500/[0.18] to-purple-500/[0.05] text-violet-100 shadow-[inset_0_0_22px_rgba(139,92,246,0.05)]"
-                          : "border-transparent text-zinc-400 hover:border-white/[0.06] hover:bg-white/[0.04] hover:text-white"
+                          ? "border border-violet-300/15 bg-violet-500/15 text-violet-200 shadow-lg shadow-violet-950/10"
+                          : "border border-transparent text-zinc-400 hover:border-violet-300/10 hover:bg-violet-500/[0.07] hover:text-white"
                       }`}
                     >
-                      {active && (
-                        <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-full bg-violet-300 shadow-[0_0_12px_#A78BFA]" />
-                      )}
-
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-lg ${
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-base ${
                           active
-                            ? "bg-violet-400/10 text-violet-200"
-                            : "text-zinc-500 group-hover:text-violet-200"
+                            ? "bg-violet-400/15 text-violet-200"
+                            : "bg-white/[0.03] text-zinc-500 group-hover:text-violet-300"
                         }`}
                       >
                         {item.icon}
@@ -133,7 +130,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       <span>{item.label}</span>
 
                       {active && (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-violet-300 shadow-[0_0_10px_#A78BFA]" />
+                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-violet-300 shadow-[0_0_8px_rgba(196,181,253,0.8)]" />
                       )}
                     </Link>
                   );
@@ -143,23 +140,12 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="relative space-y-3 border-t border-white/[0.07] p-4">
-          <Link
-            href="/about"
-            onClick={onClose}
-            tabIndex={open ? 0 : -1}
-            className="flex items-center gap-3 rounded-xl border border-violet-300/[0.08] bg-violet-500/[0.045] px-3 py-3 text-sm text-violet-200 transition hover:border-violet-300/20 hover:bg-violet-500/10"
-          >
-            <span className="flex h-7 w-7 items-center justify-center text-lg">
-              ↗
-            </span>
-            Learn more
-          </Link>
-
-
-
-          <p className="px-3 pb-1 text-[10px] tracking-[0.16em] text-zinc-700">
-            VERITY · GNOLAND
+        <div className="shrink-0 border-t border-white/[0.07] p-5">
+          <p className="text-[10px] font-medium tracking-[0.15em] text-zinc-600">
+            POWERED BY GNO
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Trust, backed by evidence.
           </p>
         </div>
       </aside>
