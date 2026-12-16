@@ -6,7 +6,7 @@ import (
 )
 
 func TestVerityLifecycle(cur realm, t *testing.T) {
-    admin := testutils.TestAddress("verity-admin")
+    admin := address("g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn")
     issuer := testutils.TestAddress("verity-issuer")
     subject := testutils.TestAddress("verity-subject")
     peer := testutils.TestAddress("verity-peer")
@@ -147,7 +147,7 @@ func TestVerityLifecycle(cur realm, t *testing.T) {
 }
 
 func TestIssuerApplicationApproval(cur realm, t *testing.T) {
-    admin := testutils.TestAddress("verity-admin")
+    admin := address("g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn")
     applicant := testutils.TestAddress("applicant-1")
 
     testing.SetRealm(testing.NewUserRealm(applicant))
@@ -181,7 +181,7 @@ func TestIssuerApplicationApproval(cur realm, t *testing.T) {
 }
 
 func TestIssuerApplicationRejection(cur realm, t *testing.T) {
-    admin := testutils.TestAddress("verity-admin")
+    admin := address("g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn")
     applicant := testutils.TestAddress("applicant-2")
 
     testing.SetRealm(testing.NewUserRealm(applicant))
@@ -206,7 +206,7 @@ func TestIssuerApplicationRejection(cur realm, t *testing.T) {
 }
 
 func TestIssuerApplicationManagement(cur realm, t *testing.T) {
-    admin := testutils.TestAddress("verity-admin")
+    admin := address("g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn")
     applicant := testutils.TestAddress("applicant-3")
 
     testing.SetRealm(testing.NewUserRealm(applicant))

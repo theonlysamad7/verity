@@ -20,13 +20,20 @@ var credentials = map[string]credential.Credential{}
 var attestations = map[string]attestation.Attestation{}
 var policies = map[string]trustpolicy.Policy{}
 
-func Initialize(cur realm) {
-	if initialized {
-		panic("already initialized")
-	}
+const AUTHORIZED_ADMIN = "g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn"
 
-	admin = cur.Previous().Address().String()
-	initialized = true
+func Initialize(cur realm) {
+    if initialized {
+        panic("already initialized")
+    }
+
+    caller := cur.Previous().Address().String()
+    if caller != AUTHORIZED_ADMIN {
+        panic("authorized administrator only")
+    }
+
+    admin = AUTHORIZED_ADMIN
+    initialized = true
 }
 
 func isAdmin(caller string) bool {
