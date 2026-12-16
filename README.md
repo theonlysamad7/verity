@@ -171,35 +171,35 @@ Place the screenshots in the `docs/screenshots/` directory of the repository, us
 
 ### Dashboard
 
-![Verity Dashboard](docs/screenshots/dashboard.png)
+![Verity Dashboard](docs/screenshots/dashboard.png.png)
 
 ### Issuer Centre
 
-![Verity Issuer Centre](docs/screenshots/issuer-centre.png)
+![Verity Issuer Centre](docs/screenshots/issuer-centre.png.png)
 
 ### Credential Issuance
 
-![Verity Credential Issuance](docs/screenshots/issue-credential.png)
+![Verity Credential Issuance](docs/screenshots/issue-credential.png.png)
 
 ### Credentials
 
-![Verity Credentials](docs/screenshots/credentials.png)
+![Verity Credentials](docs/screenshots/credentials.png.png)
 
 ### Issued Credentials
 
-![Verity Issued Credentials](docs/screenshots/issued-credentials.png)
+![Verity Issued Credentials](docs/screenshots/issued-credentials.png.png)
 
 ### Attestations
 
-![Verity Attestations](docs/screenshots/attestations.png)
+![Verity Attestations](docs/screenshots/attestations.png.png)
 
 ### Create Attestation
 
-![Verity Create Attestation](docs/screenshots/create-attestation.png)
+![Verity Create Attestation](docs/screenshots/create-attestation.png.png)
 
 ### Trust Policies
 
-![Verity Trust Policies](docs/screenshots/trust-policies.png)
+![Verity Trust Policies](docs/screenshots/trust-policies.png.png)
 
 > Screenshots are provided to illustrate the application's interface and functionality. On-chain actions and available records may differ between Mainnet and Onyx Testnet.
 ---
