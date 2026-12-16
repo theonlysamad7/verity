@@ -199,7 +199,7 @@ Place the screenshots in the `docs/screenshots/` directory of the repository, us
 
 ### Trust Policies
 
-![Verity Trust Policies](docs/screenshots/-trust-policies.png.png)
+![Verity Trust Policies](docs/screenshots/trust-policies.png.png)
 
 > Screenshots are provided to illustrate the application's interface and functionality. On-chain actions and available records may differ between Mainnet and Onyx Testnet.
 ---
