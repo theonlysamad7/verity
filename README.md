@@ -63,7 +63,145 @@ This creates a foundation for transparent, independently verifiable and policy-d
 - Connect using the Adena wallet.
 - Interact with the Gno Onyx network.
 - Submit authorised transactions using the connected account.
+---
+## User Roles
 
+Verity is designed for multiple participants in the credential lifecycle. Each participant has a distinct responsibility within the platform.
+
+### 1. Issuer
+
+An issuer is an organization or institution authorized to create and issue credentials on Verity.
+
+- Applies to become a registered issuer through the Issuer Centre.
+- Provides its organization details and application description.
+- Must receive administrator approval before issuing credentials.
+- Issues credentials to individuals or other eligible subjects.
+- Can include supporting evidence and a cryptographic evidence hash when issuing a credential.
+
+Only active, approved issuers are authorized to issue credentials.
+
+### 2. Credential Subject (Holder)
+
+The subject is the individual or entity to whom a credential is issued. The subject is the beneficiary whose qualifications, achievements, or other claims are represented by the credential.
+
+- Receives credentials issued by authorized institutions.
+- Can present credentials to employers, institutions, or other relying parties.
+- Benefits from credentials whose issuer and on-chain records can be independently checked.
+
+### 3. Verifier
+
+A verifier is an individual, organization, or institution that checks the authenticity and validity of a credential.
+
+- Examines credential information and its issuing organization.
+- Checks relevant on-chain records.
+- Uses available trust information and policies to support verification decisions.
+- May be an employer, university, professional body, or another organization that needs to establish whether a credential can be trusted.
+
+A verifier does not automatically become an issuer. Issuing credentials requires separate authorization.
+
+### 4. Employer / Relying Party
+
+An employer is an important example of a verifier. Employers and other relying parties use credentials to make informed decisions about applicants, employees, or other individuals.
+
+For example, an employer can use Verity to assess an academic qualification presented by a job applicant, check its issuing institution, and evaluate the available trust information.
+
+Employers are not required to issue credentials themselves. They can participate as relying parties that evaluate credentials issued by authorized institutions.
+
+### 5. Platform Administrator
+
+The administrator is responsible for managing issuer authorization within Verity.
+
+- Reviews issuer applications.
+- Approves or rejects applications.
+- Registers authorized issuers where applicable.
+- Revokes issuer authorization when necessary.
+- Oversees issuer access to credential issuance functionality.
+
+Administrative actions are protected by on-chain authorization rules.
+
+---
+
+## Platform Pages
+
+Verity provides dedicated pages for managing credentials, issuer authorization, attestations, and trust policies.
+
+### Dashboard
+
+The Dashboard provides an overview of the Verity platform and its available functionality. It serves as the main entry point for navigating the application.
+
+### Issuer Centre
+
+The Issuer Centre provides the issuer application and management workflow.
+
+Organizations can apply to become issuers, while the administrator can review applications and approve or reject them. The page also presents registered issuer information and authorization status.
+
+### Issue Credential
+
+The Issue Credential page allows an approved and active issuer to create a credential for a subject.
+
+Credential information includes the subject, title, description, supporting evidence reference, and evidence hash. Credential issuance is restricted to authorized issuers.
+
+### Credentials
+
+The Credentials page provides access to credential records available through the platform. It helps users explore and inspect credential information.
+
+### Issued Credentials
+
+The Issued Credentials page provides access to credentials issued through the platform, allowing the issuing side to review its credential records.
+
+### Attestations
+
+The Attestations page provides access to the platform's attestation functionality and related records. Attestations provide an additional layer of trust information that can complement credential records.
+
+### Create Attestation
+
+The Create Attestation page provides the interface for creating attestations through the platform's supported attestation workflow.
+
+### Trust Policies
+
+The Trust Policies page provides access to trust-policy functionality. Trust policies establish rules that can be used to evaluate credential and attestation information when making trust decisions.
+
+---
+
+## Screenshots
+
+The following screenshots demonstrate the Verity application and its major workflows.
+
+Place the screenshots in the `docs/screenshots/` directory of the repository, using the filenames below.
+
+### Dashboard
+
+![Verity Dashboard](docs/screenshots/dashboard.png)
+
+### Issuer Centre
+
+![Verity Issuer Centre](docs/screenshots/issuer-centre.png)
+
+### Credential Issuance
+
+![Verity Credential Issuance](docs/screenshots/issue-credential.png)
+
+### Credentials
+
+![Verity Credentials](docs/screenshots/credentials.png)
+
+### Issued Credentials
+
+![Verity Issued Credentials](docs/screenshots/issued-credentials.png)
+
+### Attestations
+
+![Verity Attestations](docs/screenshots/attestations.png)
+
+### Create Attestation
+
+![Verity Create Attestation](docs/screenshots/create-attestation.png)
+
+### Trust Policies
+
+![Verity Trust Policies](docs/screenshots/trust-policies.png)
+
+> Screenshots are provided to illustrate the application's interface and functionality. On-chain actions and available records may differ between Mainnet and Onyx Testnet.
 ---
 
 ## Architecture
