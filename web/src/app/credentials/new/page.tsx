@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_NETWORK_LABEL } from "@/lib/network";
+
 import { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
@@ -286,7 +288,7 @@ export default function Page() {
               </p>
               <p className="mt-1 text-xs leading-6 text-zinc-400">
                 Connect the Adena wallet registered to an active approved
-                issuer on Gno Onyx. The credential will be issued to the
+                issuer on {VERITY_NETWORK_LABEL}. The credential will be issued to the
                 recipient address above.
               </p>
             </div>

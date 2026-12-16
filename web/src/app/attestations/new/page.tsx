@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_NETWORK_LABEL } from "@/lib/network";
+
 import { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
@@ -156,7 +158,7 @@ export default function Page() {
               </div>
               <p className="mt-3 text-xs leading-5 text-zinc-500">
                 {attesterType === "official"
-                  ? "Requires an active issuer registration and an Adena wallet connected to Gno Onyx."
+                  ? `Requires an active issuer registration and an Adena wallet connected to ${VERITY_NETWORK_LABEL}.`
                   : "Peer attestation submission is not connected yet."}
               </p>
             </div>
@@ -245,7 +247,7 @@ export default function Page() {
               </p>
               <p className="mt-1 text-xs leading-6 text-zinc-400">
                 Submission requires an active approved issuer wallet connected
-                to Gno Onyx. Confirm the credential ID and statement before
+                to {VERITY_NETWORK_LABEL}. Confirm the credential ID and statement before
                 approving the transaction in Adena.
               </p>
             </div>

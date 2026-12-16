@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_NETWORK_LABEL } from "@/lib/network";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { connectAdena, getAdena } from "@/lib/adena";
@@ -72,7 +74,7 @@ export default function IssuedCredentialsPage() {
       const result = await connectAdena();
 
       if (!result.isCorrectNetwork) {
-        setError("Please switch Adena to the Onyx network.");
+        setError(`Please switch Adena to ${VERITY_NETWORK_LABEL}.`);
         return;
       }
 

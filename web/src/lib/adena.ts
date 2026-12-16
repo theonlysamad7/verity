@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_CHAIN_ID } from "@/lib/network";
+
 export interface AdenaAccount {
   address: string;
   coins?: string;
@@ -105,6 +107,6 @@ export async function connectAdena() {
   return {
     account: account.data,
     network: network.data,
-    isCorrectNetwork: network.data.chainId === "onyx-1",
+    isCorrectNetwork: network.data.chainId === VERITY_CHAIN_ID,
   };
 }

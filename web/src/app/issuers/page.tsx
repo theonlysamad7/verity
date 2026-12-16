@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  VERITY_CHAIN_ID,
+  VERITY_NETWORK_LABEL,
+} from "@/lib/network";
+
 import { useCallback, useEffect, useState } from "react";
 import { SectionPage } from "@/components/section-page";
 import { IssuerApplicationForm } from "@/components/issuer-application-form";
@@ -44,7 +49,7 @@ export default function Page() {
         if (
           account.code === 0 &&
           network.code === 0 &&
-          network.data.chainId === "onyx-1"
+          network.data.chainId === VERITY_CHAIN_ID
         ) {
           setWalletAddress(account.data.address);
           setIsAdmin(account.data.address === state.admin);
@@ -80,7 +85,7 @@ export default function Page() {
       const connection = await connectAdena();
 
       if (!connection.isCorrectNetwork) {
-        throw new Error("Please switch Adena to Gno Onyx.");
+        throw new Error(`Please switch Adena to ${VERITY_NETWORK_LABEL}.`);
       }
 
       setWalletAddress(connection.account.address);
@@ -164,7 +169,7 @@ export default function Page() {
           },
           {
             label: "Network",
-            value: "Gno Onyx",
+            value: VERITY_NETWORK_LABEL,
             icon: "✧",
           },
         ].map((item) => (

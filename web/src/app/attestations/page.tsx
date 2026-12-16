@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_NETWORK_LABEL } from "@/lib/network";
+
 import { useCallback, useEffect, useState } from "react";
 import { SectionPage } from "@/components/section-page";
 import {
@@ -79,11 +81,11 @@ export default function Page() {
       const result = await connectAdena();
 
       if (!result.isCorrectNetwork) {
-        throw new Error("Please switch Adena to Gno Onyx.");
+        throw new Error(`Please switch Adena to ${VERITY_NETWORK_LABEL}.`);
       }
 
       setWalletAddress(result.account.address);
-      setNotice("Wallet connected to Gno Onyx.");
+      setNotice(`Wallet connected to ${VERITY_NETWORK_LABEL}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Wallet connection failed.");
     } finally {

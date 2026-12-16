@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  VERITY_CHAIN_ID,
+  VERITY_NETWORK_LABEL,
+} from "@/lib/network";
+
 import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "./sidebar";
 import {
@@ -82,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       if (!result.isCorrectNetwork) {
         setError(
-          `Wrong network: ${result.network.networkName}. Please select Onyx in Adena.`
+          `Wrong network: ${result.network.networkName}. Please select ${VERITY_NETWORK_LABEL} in Adena.`
         );
       }
     } catch (err: unknown) {
@@ -184,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <>
               <span
                 className={`hidden rounded-full border px-3 py-2 text-[10px] font-semibold tracking-[0.12em] sm:inline-flex ${
-                  network?.chainId === "onyx-1"
+                  network?.chainId === VERITY_CHAIN_ID
                     ? "border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300"
                     : "border-amber-400/20 bg-amber-400/[0.06] text-amber-300"
                 }`}

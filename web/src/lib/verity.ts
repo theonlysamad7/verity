@@ -1,11 +1,12 @@
 "use client";
 
 import { getAdena } from "@/lib/adena";
-
-export const VERITY_REALM =
-  "gno.land/r/g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn/verity/v3";
-
-const VERITY_RPC = "https://onyx.rpc.onbloc.xyz";
+import {
+  VERITY_CHAIN_ID,
+  VERITY_NETWORK_LABEL,
+  VERITY_REALM,
+  VERITY_RPC,
+} from "@/lib/network";
 const ADMIN_ADDRESS =
   "g1xnay5prp6gxv6fak4suk66xlgk9yr25w93wuwn";
 
@@ -81,18 +82,18 @@ async function queryGno(path: string, value: string) {
   });
 
   if (!response.ok) {
-    throw new Error(`Onyx RPC returned HTTP ${response.status}`);
+    throw new Error(`Verity RPC returned HTTP ${response.status}`);
   }
 
   const result = await response.json();
   const base = result?.result?.response?.ResponseBase;
 
   if (!base || base.Error) {
-    throw new Error(base?.Error || "Onyx RPC query failed.");
+    throw new Error(base?.Error || "Verity RPC query failed.");
   }
 
   if (!base.Data) {
-    throw new Error("Onyx RPC returned empty data.");
+    throw new Error("Verity RPC returned empty data.");
   }
 
   return decodeBase64JSON(base.Data);
@@ -303,8 +304,8 @@ async function getWalletContext() {
     throw new Error("Unable to retrieve wallet information.");
   }
 
-  if (network.data.chainId !== "onyx-1") {
-    throw new Error("Please switch Adena to Gno Onyx.");
+  if (network.data.chainId !== VERITY_CHAIN_ID) {
+    throw new Error(`Please switch Adena to ${VERITY_NETWORK_LABEL}.`);
   }
 
   return { wallet, account: account.data };

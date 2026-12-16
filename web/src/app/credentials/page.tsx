@@ -1,5 +1,7 @@
 "use client";
 
+import { VERITY_NETWORK_LABEL } from "@/lib/network";
+
 import { useCallback, useEffect, useState } from "react";
 import { SectionPage } from "@/components/section-page";
 import { getVerityState, type Credential } from "@/lib/verity";
@@ -77,7 +79,7 @@ export default function Page() {
       const result = await connectAdena();
 
       if (!result.isCorrectNetwork) {
-        throw new Error("Please switch Adena to Gno Onyx.");
+        throw new Error(`Please switch Adena to ${VERITY_NETWORK_LABEL}.`);
       }
 
       const address = result.account.address;
